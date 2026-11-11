@@ -1,10 +1,11 @@
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Callable, Generator, Any
 from worker import Worker
 from rapidfuzz import fuzz
 from parser import Pair, Parser
 from random import shuffle
 from lexer import Lexer
+import inspect
 import time
 import json
 from logging import getLogger
@@ -159,7 +160,7 @@ class Query:
                     "key_word": "append",
                     },
                 "all-matches": {
-                    "funcs": [self.get_playlists, self.shuffle_playlists],
+                    "funcs": [lambda x : [Playlist(x, "", None)], self.shuffle_playlists],
                     "key_word": "playlists",
                     },
                 "shuffled-playlists": {
@@ -328,7 +329,11 @@ class Query:
         results = yield from self._query_db(asm)
         options = self.options.get(asm[0]["key"], self.options["default"]) 
         for worker in options["funcs"]:
-            results = yield from worker(results)
+            obj = worker(results)
+            if isinstance(obj, Generator):
+                results = yield from obj
+            else:
+                results = obj
         return Playable(results, options["key_word"])
 
     def query(self, ast: Pair, work_time: float, restart: bool = False):
