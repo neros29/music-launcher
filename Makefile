@@ -32,7 +32,7 @@ $(TUI):
 
 	@# 4. Clone tuilib if not present
 	@if [ ! -d "include/tuilib" ]; then \
-		git clone https://github.com/neros29/tuilib/ ./include/tuilib/; \
+		git clone --branch v0.0.0 --single-branch https://github.com/neros29/tuilib/ ./include/tuilib/; \
 	fi
 	
 	@# 5. Compile C++ Pybind11 extension using the venv's python interpreter
@@ -92,7 +92,7 @@ update:
 debug:
 	@# Check if the directory already exists so we don't try to clone twice
 	@if [ ! -d "include/tuilib" ]; then \
-		git clone https://github.com/neros29/tuilib/ ./include/tuilib/; \
+		git clone --branch v0.0.0 --single-branch https://github.com/neros29/tuilib/ ./include/tuilib/; \
 	fi
 	@# Create build directory if it doesn't exist
 	rm -rf include/tuilib/build
